@@ -76,6 +76,20 @@ function operateOnFile() {
     done
 }
 
+function findExecutable() {
+    echo "Enter an executable name:"
+    read -r executable
+    foundExecutable=$(which "$executable")
+    if [ ! -e "$foundExecutable" ]; then
+        echo "The executable with that name does not exist!"
+    else
+        echo "Located in: $foundExecutable"
+        echo "Enter arguments:"
+        read -r -a args
+        $foundExecutable "${args[@]}"
+    fi
+}
+
 function manageFiles() {
   # prompt file operations for user
   printFileMenu
@@ -116,7 +130,7 @@ while read -r option; do
       manageFiles
       ;;
     4)
-      echo "Not implemented!"
+      findExecutable
       ;;
     *)
       echo "Invalid option!"
