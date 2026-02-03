@@ -14,6 +14,7 @@ MENU
 }
 
 function printFileMenu() {
+  echo ""
   echo "The list of files and directories:"
   ## One can also access all files and directories in the current folder with arr=(*) or directly with "*"
   while read -r file; do
@@ -38,10 +39,12 @@ function manageFiles() {
     if [ "$input" = 0 ]; then
       break
     elif [ "$input" = "up" ]; then
-      echo "Not implemented!"
+      cd ..
     else
       selected=$(find . -maxdepth 1 -mindepth 1 -name "$input")
-      if [ -d "$selected" ] || [ -f "$selected" ]; then
+      if [ -d "$selected" ]; then
+        cd "$selected" || return
+      elif [ -f "$selected" ]; then
         echo "Not implemented!"
       else
         echo "Invalid input!"
