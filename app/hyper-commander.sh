@@ -32,6 +32,50 @@ function printFileMenu() {
 FILEMENU
 }
 
+function printFileOperationsMenu() {
+    cat <<'FILEOPERATIONSMENU'
+---------------------------------------------------------------------
+| 0 Back | 1 Delete | 2 Rename | 3 Make writable | 4 Make read-only |
+---------------------------------------------------------------------
+FILEOPERATIONSMENU
+}
+
+function operateOnFile() {
+    while read -r input; do
+        case $input in
+          0)
+            return
+            ;;
+          1)
+            rm "$1"
+            echo "$1 has been deleted."
+            break
+            ;;
+          2)
+            echo "Enter the new file name:"
+            read -r newname
+            mv "$1" "$newname"
+            echo "$1 has been renamed as $newname"
+            break
+            ;;
+          3)
+            chmod 666 "$1"
+            echo "Permissions have been updated."
+            ls -l "$1"
+            break
+            ;;
+          4)
+            chmod 664 "$1"
+            echo "Permissions have been updated."
+            ls -l "$1"
+            break
+            ;;
+          *)
+              printFileOperationsMenu
+        esac
+    done
+}
+
 function manageFiles() {
   # prompt file operations for user
   printFileMenu
@@ -41,11 +85,11 @@ function manageFiles() {
     elif [ "$input" = "up" ]; then
       cd ..
     else
-      selected=$(find . -maxdepth 1 -mindepth 1 -name "$input")
-      if [ -d "$selected" ]; then
-        cd "$selected" || return
-      elif [ -f "$selected" ]; then
-        echo "Not implemented!"
+      if [ -d "$input" ]; then
+        cd "$input" || return
+      elif [ -f "$input" ]; then
+        printFileOperationsMenu
+        operateOnFile "$input"
       else
         echo "Invalid input!"
       fi
