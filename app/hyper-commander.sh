@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-printMenu() {
+function printMenu() {
   cat <<'MENU'
 ------------------------------
 | Hyper Commander            |
@@ -13,6 +13,44 @@ printMenu() {
 MENU
 }
 
+function printFileMenu() {
+  echo "The list of files and directories:"
+  ## One can also access all files and directories in the current folder with arr=(*) or directly with "*"
+  while read -r file; do
+    if [ -d "$file" ]; then
+      echo "D $file"
+    else
+      echo "F $file"
+    fi
+  done < <(ls -1)
+
+  cat <<'FILEMENU'
+---------------------------------------------------
+| 0 Main menu | 'up' To parent | 'name' To select |
+---------------------------------------------------
+FILEMENU
+}
+
+function manageFiles() {
+  # prompt file operations for user
+  printFileMenu
+  while read -r input; do
+    if [ "$input" = 0 ]; then
+      break
+    elif [ "$input" = "up" ]; then
+      echo "Not implemented!"
+    else
+      selected=$(find . -maxdepth 1 -mindepth 1 -name "$input")
+      if [ -d "$selected" ] || [ -f "$selected" ]; then
+        echo "Not implemented!"
+      else
+        echo "Invalid input!"
+      fi
+    fi
+    printFileMenu
+  done
+}
+
 echo "Hello $USER!"
 printMenu
 while read -r option; do
@@ -20,22 +58,22 @@ while read -r option; do
     0)
       echo "Farewell!"
       break
-    ;;
+      ;;
     1)
       uname -no
-    ;;
+      ;;
     2)
       whoami
-    ;;
+      ;;
     3)
-      echo "Not implemented!"
-    ;;
+      manageFiles
+      ;;
     4)
       echo "Not implemented!"
-    ;;
+      ;;
     *)
       echo "Invalid option!"
-    ;;
+      ;;
   esac
   printMenu
 done
